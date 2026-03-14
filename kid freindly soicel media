@@ -1,0 +1,343 @@
+kids-video-site.html<!DOCTYPE html>
+<html>
+<head>
+<title>Kids Video World</title>
+
+<style>
+
+body{
+font-family: Comic Sans MS, Arial;
+background:#b8f0ff;
+margin:0;
+}
+
+header{
+background:#ff4d6d;
+color:white;
+padding:15px;
+text-align:center;
+font-size:28px;
+}
+
+.container{
+padding:20px;
+}
+
+.upload-box{
+background:white;
+padding:15px;
+border-radius:12px;
+margin-bottom:20px;
+}
+
+input, button{
+padding:8px;
+margin:5px;
+border-radius:8px;
+border:none;
+}
+
+button{
+background:#ffd966;
+cursor:pointer;
+}
+
+button:hover{
+background:#ffc107;
+}
+
+.video-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+gap:20px;
+}
+
+.video-card{
+background:white;
+padding:10px;
+border-radius:12px;
+}
+
+.comment{
+background:#f0f0f0;
+padding:5px;
+margin:5px;
+border-radius:6px;
+font-size:14px;
+}
+
+.trending{
+background:#fff3cd;
+padding:10px;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+🌈 Kids Video World
+</header>
+
+<div class="container">
+
+<div class="upload-box">
+
+<h3>Upload Your Video</h3>
+
+<input id="username" placeholder="Your name">
+
+<br>
+
+<input type="file" id="videoUpload" accept="video/*">
+
+<button onclick="uploadVideo()">Upload Video</button>
+
+</div>
+
+<div class="trending">
+
+<h3>⭐ Trending Videos</h3>
+
+<p id="trendingText">Upload videos and get likes to trend!</p>
+
+</div>
+
+<div class="video-grid" id="videoGrid"></div>
+
+</div>
+
+<script>
+
+let videos = [];
+
+function uploadVideo(){
+
+let name = document.getElementById("username").value;
+
+let file = document.getElementById("videoUpload").files[0];
+
+if(!file || name === ""){
+alert("Enter name and choose a video!");
+return;
+}
+
+let url = URL.createObjectURL(file);
+
+let video = {
+name:name,
+url:url,
+likes:0,
+comments:[]
+};
+
+videos.push(video);
+
+renderVideos();
+
+}
+
+function renderVideos(){
+
+let grid = document.getElementById("videoGrid");
+
+grid.innerHTML = "";
+
+videos.forEach((video,index)=>{
+
+let card = document.createElement("div");
+card.className = "video-card";
+
+card.innerHTML = `
+
+<h4>👤 ${video.name}</h4>
+
+<video width="100%" controls src="${video.url}"></video>
+
+<br>
+
+<button onclick="likeVideo(${index})">👍 Like</button>
+
+<span>Likes: ${video.likes}</span>
+
+<br><br>
+
+<input id="comment${index}" placeholder="Nice comment">
+
+<button onclick="addComment(${index})">Post</button>
+
+<div id="comments${index}"></div>
+
+`;
+
+grid.appendChild(card);
+
+video.comments.forEach(c=>{
+let comment = document.createElement("div");
+comment.className="comment";
+comment.innerText=c;
+document.getElementById("comments"+index).appendChild(comment);
+});
+
+});
+
+updateTrending();
+
+}
+
+function likeVideo(index){
+
+videos[index].likes++;
+
+renderVideos();
+
+}
+
+function addComment(index){
+
+let input = document.getElementById("comment"+index);
+
+let text = input.value;
+
+if(text.trim() === "") return;
+
+let badWords = ["badword1","badword2"];
+
+for(let word of badWords){
+if(text.toLowerCase().includes(word)){
+alert("Please be kind 😊");
+return;
+}
+}
+
+videos[index].comments.push(text);
+
+renderVideos();
+
+}
+
+function updateTrending(){
+
+if(videos.length === 0) return;
+
+let top = videos.reduce((a,b)=> a.likes > b.likes ? a : b);
+
+document.getElementById("trendingText").innerText =
+"🔥 " + top.name + "'s video is trending with " + top.likes + " likes!";
+
+}
+
+</script>
+
+</body><!DOCTYPE html>
+<html>
+<head>
+<title>Kids Video Club</title>
+
+<style>
+body{
+font-family:Comic Sans MS, Arial;
+background:#b8f0ff;
+text-align:center;
+}
+
+h1{
+color:#ff4d6d;
+}
+
+button{
+font-size:18px;
+padding:10px 20px;
+margin:8px;
+border:none;
+border-radius:10px;
+background:#ffd966;
+cursor:pointer;
+}
+
+video{
+margin-top:20px;
+border-radius:12px;
+}
+
+.comment-box{
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌈 Kids Video Club 🌈</h1>
+
+<input type="file" id="videoUpload" accept="video/*">
+<button onclick="uploadVideo()">Upload Video</button>
+
+<br><br>
+
+<video id="videoPlayer" width="400" controls></video>
+
+<br>
+
+<button onclick="likeVideo()">👍 Like</button>
+<p id="likes">Likes: 0</p>
+
+<div class="comment-box">
+<input id="commentInput" placeholder="Write a nice comment">
+<button onclick="postComment()">Post Comment</button>
+</div>
+
+<div id="comments"></div>
+
+<script>
+
+let likes = 0;
+
+function uploadVideo(){
+
+let file = document.getElementById("videoUpload").files[0];
+
+if(!file){
+alert("Please choose a video first!");
+return;
+}
+
+let url = URL.createObjectURL(file);
+
+document.getElementById("videoPlayer").src = url;
+
+}
+
+function likeVideo(){
+likes++;
+document.getElementById("likes").innerText = "Likes: " + likes;
+}
+
+function postComment(){
+
+let text = document.getElementById("commentInput").value;
+
+let badWords = ["badword1","badword2"];
+
+for(let word of badWords){
+if(text.toLowerCase().includes(word)){
+alert("Please use kind words 😊");
+return;
+}
+}
+
+let comment = document.createElement("p");
+comment.innerText = text;
+
+document.getElementById("comments").appendChild(comment);kids-video-site.html
+document.getElementById("commentInput").value = "";
+
+}
+
+</script>
+
+</body>
+</html></html>kids-video-site.html
